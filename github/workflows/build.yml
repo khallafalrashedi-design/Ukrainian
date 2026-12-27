@@ -13,8 +13,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - run: gradle -p UkrainianFromScratchAPK assembleDebug
+      - name: Fix Kotlin duplicate
+        run: |
+          cat > fix.gradle <<'EOF'
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+                  }
+              }
+          }
+          EOF
+      - run: gradle -I "$GITHUB_WORKSPACE/fix.gradle" -p UkrainianFromScratchAPK assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Ukrainian-APK
-          path: UkrainianFromScratchAPK/app/build/outputs/apk/debug/app-debug.apk
+          path: UkrainianFromScratchAPK/app/build/outputs/apk/debug/*.apk
